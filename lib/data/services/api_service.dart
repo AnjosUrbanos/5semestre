@@ -8,7 +8,7 @@ class ApiService {
   ApiService() {
     _dio = Dio(
       BaseOptions(
-        baseUrl: 'https://anjos-urbanos-backend.onrender.com',
+        baseUrl: 'https://anjos-urbanos-backend.onrender.com/api',
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
         contentType: 'application/json; charset=utf-8',
