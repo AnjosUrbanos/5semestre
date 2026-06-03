@@ -15,7 +15,7 @@ class SocketService {
     if (_socket?.connected ?? false) return;
 
     _socket = IO.io(
-      'http://10.0.2.2:5000', // mesmo IP do baseUrl da API (emulador android)
+     'https://anjos-urbanos-backend.onrender.com',
       IO.OptionBuilder()
           .setTransports(['websocket'])
           .enableAutoConnect()

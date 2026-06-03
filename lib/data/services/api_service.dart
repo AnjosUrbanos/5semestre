@@ -8,7 +8,7 @@ class ApiService {
   ApiService() {
     _dio = Dio(
       BaseOptions(
-        baseUrl: 'http://10.0.2.2:5000/api',
+        baseUrl: 'https://anjos-urbanos-backend.onrender.com',
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
         contentType: 'application/json; charset=utf-8',
@@ -36,13 +36,26 @@ class ApiService {
     );
   }
 
+  // 🛡️ FUNÇÃO AUXILIAR: Evita o erro de tipagem String/int index
+  String _handleError(DioException e, String defaultMessage) {
+    final data = e.response?.data;
+    if (data != null) {
+      if (data is Map && data.containsKey('message')) {
+        return data['message'] ?? defaultMessage;
+      } else if (data is String) {
+        return data; // Se o erro vier como texto puro do backend
+      }
+    }
+    return defaultMessage;
+  }
+
   // ---------- AUTH ----------
   Future<Response> login(String email, String senha) async {
     try {
       return await _dio.post('/auth/login',
           data: {'email': email, 'senha': senha});
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao conectar ao servidor';
+      throw _handleError(e, 'Erro ao conectar ao servidor');
     }
   }
 
@@ -56,7 +69,7 @@ class ApiService {
         'cidade': cidade,
       });
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao realizar cadastro';
+      throw _handleError(e, 'Erro ao realizar cadastro');
     }
   }
 
@@ -65,7 +78,7 @@ class ApiService {
     try {
       return await _dio.get('/posts');
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao carregar o feed';
+      throw _handleError(e, 'Erro ao carregar o feed');
     }
   }
 
@@ -78,7 +91,7 @@ class ApiService {
       return await _dio.post('/posts',
           data: {'mensagem': mensagem, 'tags': tags, 'type': type});
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao publicar';
+      throw _handleError(e, 'Erro ao publicar');
     }
   }
 
@@ -86,7 +99,7 @@ class ApiService {
     try {
       return await _dio.put('/posts/$postId/like');
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao curtir';
+      throw _handleError(e, 'Erro ao curtir');
     }
   }
 
@@ -95,7 +108,7 @@ class ApiService {
       return await _dio.post('/posts/$postId/comments',
           data: {'texto': texto});
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao comentar';
+      throw _handleError(e, 'Erro ao comentar');
     }
   }
 
@@ -104,7 +117,7 @@ class ApiService {
     try {
       return await _dio.get('/messages/$conversationId');
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao carregar mensagens';
+      throw _handleError(e, 'Erro ao carregar mensagens');
     }
   }
 
@@ -118,7 +131,7 @@ class ApiService {
         'texto': texto,
       });
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao enviar mensagem';
+      throw _handleError(e, 'Erro ao enviar mensagem');
     }
   }
 
@@ -126,7 +139,7 @@ class ApiService {
     try {
       return await _dio.get('/messages/conversations');
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Erro ao carregar conversas';
+      throw _handleError(e, 'Erro ao carregar conversas');
     }
   }
 }
